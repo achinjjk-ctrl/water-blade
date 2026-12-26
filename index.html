@@ -10,7 +10,7 @@ button{cursor:pointer;color:#fff}button:active{filter:brightness(1.3)}
 .g{border-color:#e8b650;outline:2px solid #1b0f26}
 .bar{width:100%;height:14px;background:#140a1e;position:relative;font-size:10px;text-align:center;line-height:14px}
 .bar u{position:absolute;left:0;top:0;bottom:0}.bar span{position:relative}
-#pop{position:absolute;left:10px;top:60px;width:520px;max-height:48%;overflow-y:auto;justify-content:flex-start;z-index:5;display:none;padding:14px;gap:9px;font-size:17px;text-align:center}#pop>*{flex-shrink:0}#pop #hl>*{width:108px}#pop #hl{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:108px;justify-content:start;align-self:stretch;min-width:0;overflow-x:auto;overflow-y:hidden;padding:5px;overscroll-behavior:contain;touch-action:pan-x pan-y}.row{display:flex;gap:8px;justify-content:center}.wrap{flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 30px}#pop .card,#pop .on{width:94px;min-height:62px;padding:5px;background:#24163f;font-size:14px}#pop .on{width:94px;background:#24163f;border-color:#ffd75a}#pop img{width:70px;height:70px}#pop button:disabled{filter:grayscale(1);opacity:.6}
+#pop{position:absolute;left:10px;top:60px;width:520px;max-height:48%;overflow-y:auto;justify-content:flex-start;z-index:5;display:none;padding:14px;gap:9px;font-size:17px;text-align:center}#pop.tall{max-height:none;height:calc(100% - 152px)}#pop>*{flex-shrink:0}#pop #hl>*{width:108px}#pop #hl{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:108px;justify-content:start;align-self:stretch;min-width:0;overflow-x:auto;overflow-y:hidden;padding:5px;overscroll-behavior:contain;touch-action:pan-x pan-y}.row{display:flex;gap:8px;justify-content:center}.wrap{flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 30px}#pop .card,#pop .on{width:94px;min-height:62px;padding:5px;background:#24163f;font-size:14px}#pop .on{width:94px;background:#24163f;border-color:#ffd75a}#pop img{width:70px;height:70px}#pop button:disabled{filter:grayscale(1);opacity:.6}
 #pop button{position:static;padding:8px 22px;background:#3d9a50;font-size:16px}
 .rR{--c:#a7a7b0}.rSR{--c:#b45cf0}.rSSR{--c:#ffd02e}.rUR{--c:#ff3b3b}
 .rURP{border:4px solid transparent!important;background:linear-gradient(#24163f,#24163f) padding-box,linear-gradient(45deg,#ff3b3b,#ff9f1c,#ffe14a,#43d65a,#27d9e8,#3b6bff,#c14bff,#ff3b3b) border-box!important}
@@ -74,14 +74,14 @@ let S=fresh(),sel=0,armReset=false;
 const IT=[['🗡️','ดาบ','atk',16,'พลังโจมตี'],['🛡️','เกราะ','def',10,'ป้องกัน'],['👢','รองเท้า','spd',4,'สปีด'],['📿','สร้อย','hp',200,'เลือด']];
 const itemName=o=>`${IT[o.t][0]} ${IT[o.t][1]} ${'★'.repeat(o.r)}`,itemInfo=o=>`${IT[o.t][4]} +${IT[o.t][3]*o.r}`;
 function drop(){const o={t:Math.random()*4|0,r:Math.random()<.1?3:Math.random()<.35?2:1};if(S.inv.length<30){S.inv.push(o);return o}}
-function stat(h){const d=S.hero[h.i],g=1+.1*(d.lv-1),r={hp:h.base.hp*g+S.hpu*300,atk:h.base.atk*g+S.atk*20,def:h.base.def*g,spd:h.base.spd+d.lv-1};const seen=new Set();for(const o of d.eq)if(o&&!seen.has(o.t)){seen.add(o.t);r[IT[o.t][2]]+=IT[o.t][3]*o.r}const bl=HS.includes(h)?HS.reduce((t,o)=>t+(o.bless||0),0):0;r.hp*=1+bl;r.def*=1+bl+(h.selfDef||0);r.atk*=1+bl+(h.bf>0?.4:0)+HS.reduce((t,o)=>t+(o.hp>0&&o.team||0),0)+(lead===h&&h.lead||0);if(HS.includes(h)){if(h.dark)r.atk*=2;else if(HS.some(o=>o.dark&&o.hp>0))r.atk*=.7}const L=HS.includes(h)&&HS.find(o=>o.tm40);if(L){r.hp*=1.4;if(L.hp>0){r.atk*=1.4;r.def*=1.4;r.spd*=1.4}}r.atk*=1+.1*(h.rv||0);if(HS.includes(h))r.def+=HS.reduce((t,o)=>t+(o.hp>0&&o.teamDef||0),0);for(const k in r)r[k]=Math.round(r[k]);return r}
+function stat(h){const d=S.hero[h.i],n=d.lv-1,g=1+.02*n+.0001*n*(n-1),r={hp:h.base.hp*g+S.hpu*300,atk:h.base.atk*g+S.atk*20,def:h.base.def*g,spd:h.base.spd+d.lv-1};const seen=new Set();for(const o of d.eq)if(o&&!seen.has(o.t)){seen.add(o.t);r[IT[o.t][2]]+=IT[o.t][3]*o.r}const bl=HS.includes(h)?HS.reduce((t,o)=>t+(o.bless||0),0):0;r.hp*=1+bl;r.def*=1+bl+(h.selfDef||0);r.atk*=1+bl+(h.bf>0?.4:0)+HS.reduce((t,o)=>t+(o.hp>0&&o.team||0),0)+(lead===h&&h.lead||0);if(HS.includes(h)){if(h.dark)r.atk*=2;else if(HS.some(o=>o.dark&&o.hp>0))r.atk*=.7}const L=HS.includes(h)&&HS.find(o=>o.tm40);if(L){r.hp*=1.4;if(L.hp>0){r.atk*=1.4;r.def*=1.4;r.spd*=1.4}}r.atk*=1+.1*(h.rv||0);if(HS.includes(h))r.def+=HS.reduce((t,o)=>t+(o.hp>0&&o.teamDef||0),0);for(const k in r)r[k]=Math.round(r[k]);return r}
 function validItem(o){return !!o&&typeof o==='object'&&!!IT[o.t]&&[1,2,3].includes(o.r)}
 function num(v,d,min,max){return typeof v==='number'&&isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):d}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem('wblade'));if(!d||typeof d!=='object')return;const f=fresh();
 f.lv=num(d.lv,1,1,9999);f.xp=num(d.xp,0,0,1e12);f.wave=num(d.wave,1,1,99999);f.best=num(d.best,1,1,99999);f.coin=num(d.coin,0,0,1e15);f.gem=num(d.gem,100,0,1e15);f.atk=num(d.atk,0,0,99999);f.hpu=num(d.hpu,0,0,99999);f.gift=d.gift?1:0;f.books=num(d.books,3,0,1e9);f.best=Math.max(f.best,f.wave);
 f.team=(Array.isArray(d.team)?[...new Set(d.team)].filter(x=>Number.isInteger(x)&&x>=0&&x<12):[]).slice(0,5);f.owned=[...new Set([0,...(Array.isArray(d.owned)?d.owned:[])])].filter(x=>Number.isInteger(x)&&x>=0&&x<12);f.codes=(Array.isArray(d.codes)?d.codes:[]).filter(c=>typeof c==='string');f.team=f.team.filter(x=>f.owned.includes(x));if(!f.team.length)f.team=[0];
 f.inv=(Array.isArray(d.inv)?d.inv:[]).filter(validItem).slice(0,66);
-f.hero.forEach((x,i)=>{const s=Array.isArray(d.hero)?d.hero[i]:null;if(!s||typeof s!=='object')return;x.lv=num(s.lv,1,1,80);x.awk=!!s.awk;x.v2=!!s.v2;x.eq=[0,1,2].map(k=>validItem(s.eq&&s.eq[k])?s.eq[k]:null)});
+f.hero.forEach((x,i)=>{const s=Array.isArray(d.hero)?d.hero[i]:null;if(!s||typeof s!=='object')return;x.lv=num(s.lv,1,1,250);x.awk=!!s.awk;x.v2=!!s.v2;x.eq=[0,1,2].map(k=>validItem(s.eq&&s.eq[k])?s.eq[k]:null)});
 f.hero.forEach((x,i)=>{if(!f.owned.includes(i)){f.inv.push(...x.eq.filter(Boolean));x.eq=[null,null,null]}});
 S=f}catch(e){}}
 loadSave();
@@ -242,7 +242,7 @@ function ui(){live();$('lv').textContent=`เลเวล ${S.lv}`;$('xp').style
 $('info').textContent=`ดีที่สุด ${S.best}  บอสใน ${(5-S.wave%5)%5}  🔥 ${S.coin.toLocaleString()}`;$('money').textContent=`💎 ${S.gem.toLocaleString()}`;
 for(const h of HS){$('hp'+h.i).style.width=Math.max(0,h.hp/hmax(h)*100)+'%';$('hpt'+h.i).textContent=`${Math.max(0,Math.ceil(h.hp))} / ${hmax(h)}`+(shd(h)>0?' 🤍':'');$('pas'+h.i).textContent=(h.bf>0?'⚔️▲ บัฟ ':'Lv.')+(h.bf>0?h.bf:S.hero[h.i].lv);$('face'+h.i).parentElement.style.boxShadow=h.bf>0?'0 0 14px 6px #ffe14a':''}}
 $('menu').innerHTML=[['play','⚔️','เล่น','#c4473a'],['hero','🧑','ฮีโร่','#7b4fd0'],['bag','🎒','กระเป๋า','#a8772f'],['pet','🥚','สัตว์เลี้ยง','#c9822f'],['guild','🏰','กิลด์','#2f8a5c'],['trade','🔨','แลกเปลี่ยน','#b89b55'],['shop','🏪','ร้านค้า','#b0336f']].map((m,i)=>`<button class="b m" data-p="${m[0]}" style="background:${m[3]}"><i>${m[1]}</i>${m[2]}</button>`).join('');
-let was=false,pulls='',codeMsg='';
+let was=false,slot=null,pulls='',codeMsg='';
 const CODES={ACHIN22:1000000};
 const owns=i=>S.owned.includes(i),RANKS=['R','SR','SSR','SS','UR','UR+'];
 function gacha(n){const cost=n*50;if(S.gem<cost)return;S.gem-=cost;const count={UR:0,SSR:0,SR:0,R:0},fresh2=[];let books=0;
@@ -252,17 +252,20 @@ const list=ALL.filter(o=>pool[t].includes(o.orig?o.orig.rank:o.rank)),o=list[Mat
 if(owns(o.i))books+={UR:30,SSR:10,SR:3}[t];else{S.owned.push(o.i);fresh2.push(o)}}
 S.books+=books;sfx('level');
 pulls=`<small>สุ่ม ${n} ครั้ง: UR ${count.UR} · SSR ${count.SSR} · SR ${count.SR} · R ${count.R}</small>`+(fresh2.length?`<b>ได้ตัวละครใหม่!</b><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${fresh2.map(o=>`<div style="width:100px;font-size:13px"><img src="${o.pic}"><br>${o.n} [${o.rank}]</div>`).join('')}</div>`:'<span>ไม่ได้ตัวละครใหม่</span>')+`<small>ได้ 📜 ${books} จาก R และตัวซ้ำ</small>`}
-function pop(p){const o=$('pop');if(p!='set')armReset=false;if(p=='gift'&&$('pop').dataset.p!='gift')codeMsg='';if(p=='x'){$('code')&&$('code').blur();o.style.display='none';return}
+function pop(p){const o=$('pop');if(p!='set')armReset=false;if(p=='gift'&&$('pop').dataset.p!='gift')codeMsg='';if(p!='hero')slot=null;if(p=='x'){$('code')&&$('code').blur();o.style.display='none';return}
 if(p=='stats'){const m=$('mini');m.style.display=m.style.display=='none'?'block':'none';return}o.style.display='flex';
 const btn=(id,t)=>`<button class="b" data-a="${id}">${t}</button>`,c=100+S.atk*60,h=100+S.hpu*60;
 const d=S.hero[sel],me=ALL[sel],q=stat(me),need=d.lv;
 const act2=(a,v,t,off,cls='')=>`<button class="b ${cls}" data-a="${a}" data-v="${v}" ${off?'disabled':''}>${t}</button>`;
+let picker='';
+if(slot!==null&&owns(sel)){const cur=d.eq[slot],list=S.inv.map((o,i)=>[o,i]).filter(([o])=>!d.eq.some((q,k)=>k!==slot&&q&&q.t===o.t)).sort((a,b)=>a[0].t-b[0].t||b[0].r-a[0].r);
+picker=`<b>เลือกไอเทมใส่ช่อง ${slot+1}</b>${cur?act2('uneq',slot,'ถอดชิ้นที่ใส่อยู่',S.inv.length>=30):''}<div class="row wrap">${list.map(([o,i])=>act2('equip',i,itemName(o)+'<br>'+itemInfo(o),0,'card')).join('')||'ไม่มีไอเทมที่ใส่ได้'}</div>`}
 const heroUI=`<div class="row wrap" id="hl">${[...ALL].sort((a,b)=>owns(b.i)-owns(a.i)||RANKS.indexOf(b.rank)-RANKS.indexOf(a.rank)||a.i-b.i).map(o=>{const i=o.i;return act2('sel',i,`<img src="${o.pic}" style="${owns(i)?'':'filter:grayscale(1) brightness(.5)'}">${owns(i)?'Lv.'+S.hero[i].lv:'🔒'}`,0,(i==sel?'on':'card')+' r'+o.rank.replace('+','P'))}).join('')}</div>
 <b>${me.n} [${me.rank}] Lv.${d.lv}</b>
 <div class="grid"><span>❤️ เลือด ${q.hp}</span><span>⚔️ โจมตี ${q.atk}</span><span>🛡️ ป้องกัน ${q.def}</span><span>👟 สปีด ${q.spd}</span></div>
 <div class="row"><b>ทีม ${S.team.length}/5</b>${act2('team',0,S.team.includes(sel)?'เอาออกจากทีม':'ใส่ในทีม',!owns(sel)||(S.team.includes(sel)?S.team.length<=1:S.team.length>=5),'')}</div>
-${act2('lvl',0,`อัพเลเวล 📜 ${S.books}/${need}`,!owns(sel)||S.books<need||d.lv>=80)}
-<div class="row">${d.eq.map((o,i)=>act2('uneq',i,o?itemName(o)+'<br>'+itemInfo(o):'＋ ช่องไอเทม',!o,'card')).join('')}</div>
+${act2('lvl',0,d.lv>=250?'เลเวลสูงสุด 250':`อัพเลเวล 📜 ${S.books}/${need}`,!owns(sel)||S.books<need||d.lv>=250)}
+<div class="row">${d.eq.map((o,i)=>act2('slot',i,o?itemName(o)+'<br>'+itemInfo(o):'＋ ช่องไอเทม',!owns(sel),slot===i?'card on':'card')).join('')}</div>${picker}
 <small>${me.SK.map(k=>k.txt||`${k.n}: ${k.all?'ศัตรูทุกตัว':'เป้าเดียว'} ${Math.round(k.m*100)}% ของพลังโจมตี (= ${Math.round(q.atk*k.m)}) ทุก ${k.cd} วิ`).join('<br>')}<br>พาสซีฟ: ${me.desc}</small>
 ${act2('awk',0,!me.awk?'ตื่นขึ้น (ตัวนี้ยังไม่มี)':!d.awk?'ตื่นขึ้น':me.awk2?(d.v2?'สลับเป็นไนไก(มืด)':'ตื่นขึ้น v2'):'ตื่นขึ้นแล้ว',!owns(sel)||!me.awk||(d.awk&&!me.awk2))}`;
 const bagUI=`<b>กระเป๋า 📜 ${S.books}</b><small>แตะไอเทมเพื่อใส่ให้ ${me.n} (เลือกตัวในปุ่มฮีโร่) · แต่ละประเภทใส่ได้ 1 ชิ้นต่อตัว</small><div class="row wrap">${S.inv.map((o,i)=>act2('put',i,itemName(o)+'<br>'+itemInfo(o),!owns(sel)||!d.eq.includes(null)||d.eq.some(q=>q&&q.t===o.t),'card')).join('')||'ยังไม่มีไอเทม หาได้จากคลื่น'}</div>`;
@@ -271,16 +274,17 @@ shop:`<b>ร้านค้า (มี 🔥 ${S.coin})</b>${btn('atk',`โจม
 sum:`<b>ตู้สุ่มตัวละคร (💎 ${S.gem.toLocaleString()})</b><small>UR 2% · SSR 10% · SR 20% · R 68%</small>${[1,10,50].map(n=>act2('pull',n,`สุ่ม ${n} ครั้ง (💎 ${n*50})`,S.gem<n*50)).join('')}${pulls}<b>อัญเชิญพร</b>${btn('sum','เพิ่มพลังโจมตีหรือเลือด 1 ขั้น (💎 50)')}`,
 gift:`<b>รางวัล</b>${S.gift?'<span>รับไปแล้ว</span>':btn('gift','รับ 💎 100')}<b>ใส่โค้ด</b><input id="code" maxlength="20" placeholder="พิมพ์โค้ดที่นี่" autocomplete="off" autocapitalize="characters" style="width:260px;padding:10px;font-size:18px;text-align:center;border-radius:6px;border:2px solid #e8b650;user-select:text;-webkit-user-select:text">${btn('code','แลกโค้ด')}<span>${codeMsg}</span>`,
 set:`<b>ตั้งค่า</b>${btn('reset',armReset?'กดอีกครั้งเพื่อยืนยัน':'เริ่มเกมใหม่')+(window.gameLogout?btn('logout','ออกจากระบบ'):'')}`}[p]||'<span>ส่วนนี้ยังไม่เปิดให้เล่น</span>';
-const left=$('hl')?$('hl').scrollLeft:0;o.innerHTML=body+btn('x','ปิด');if($('hl'))$('hl').scrollLeft=left;o.dataset.p=p}
+const left=$('hl')?$('hl').scrollLeft:0;const top=o.dataset.p===p?o.scrollTop:0;o.classList.toggle('tall',p=='hero');o.innerHTML=body+btn('x','ปิด');o.scrollTop=top;if($('hl'))$('hl').scrollLeft=left;o.dataset.p=p}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const{p,a}=b.dataset;
 if(p)return pop(p);
 if(a){if(a=='x')return pop('x');if(a=='logout')return gameLogout();const v=+b.dataset.v,d=S.hero[sel],me=ALL[sel],old=me.hp>0?hmax(me):0;
 if(a=='raid'){startRaid();return pop('x')}if(a=='wavemode'){endRaid('กลับโหมดคลื่น');return pop('x')}
-if(a=='code'){const k=$('code').value.trim().toUpperCase(),g=Object.hasOwn(CODES,k)&&CODES[k];if(!g)codeMsg='โค้ดไม่ถูกต้อง';else if(S.codes.includes(k))codeMsg='ใช้โค้ดนี้ไปแล้ว';else{S.codes.push(k);S.gem+=g;codeMsg='ได้รับ 💎 '+g.toLocaleString()+'!';sfx('level')}}if(a=='pull')gacha(v);if(a=='sel')sel=v;if(a=='team'&&!raid&&owns(sel)){const id=sel,t=S.team;if(t.includes(id)){if(t.length>1)S.team=t.filter(x=>x!==id)}else if(t.length<5)S.team=[...t,id];applyTeam()}
+if(a=='code'){const k=$('code').value.trim().toUpperCase(),g=Object.hasOwn(CODES,k)&&CODES[k];if(!g)codeMsg='โค้ดไม่ถูกต้อง';else if(S.codes.includes(k))codeMsg='ใช้โค้ดนี้ไปแล้ว';else{S.codes.push(k);S.gem+=g;codeMsg='ได้รับ 💎 '+g.toLocaleString()+'!';sfx('level')}}if(a=='pull')gacha(v);if(a=='sel'){sel=v;slot=null}if(a=='slot')slot=slot===v?null:v;
+if(a=='equip'&&owns(sel)&&slot!==null){const it=S.inv[v];if(it&&!d.eq.some((q,k)=>k!==slot&&q&&q.t===it.t)){const old2=d.eq[slot];d.eq[slot]=it;S.inv.splice(v,1);if(old2)S.inv.push(old2);slot=null}}if(a=='team'&&!raid&&owns(sel)){const id=sel,t=S.team;if(t.includes(id)){if(t.length>1)S.team=t.filter(x=>x!==id)}else if(t.length<5)S.team=[...t,id];applyTeam()}
 
 if(a=='lvl'&&S.books>=d.lv){S.books-=d.lv;d.lv++;sfx('level')}
 if(a=='put'){const j=d.eq.indexOf(null),it=S.inv[v];if(j>=0&&it&&!d.eq.some(q=>q&&q.t===it.t)){d.eq[j]=it;S.inv.splice(v,1)}}
-if(a=='uneq'&&d.eq[v]&&S.inv.length<30){S.inv.push(d.eq[v]);d.eq[v]=null}
+if(a=='uneq'&&d.eq[v]&&S.inv.length<30){S.inv.push(d.eq[v]);d.eq[v]=null;slot=null}
 if(a=='awk'&&me.awk&&(!d.awk||me.awk2)){if(d.awk)d.v2=!d.v2;d.awk=true;applyAwk(me,true);refreshHero(me);say('ตื่นขึ้น!');sfx('level')}
 if(old&&a!='sel')me.hp=Math.max(1,Math.min(hmax(me),me.hp+hmax(me)-old));const c=100+S.atk*60,h=100+S.hpu*60;
 HS.forEach(h=>h.hp=Math.min(h.hp,hmax(h)));if(a=='atk'&&S.coin>=c){S.coin-=c;S.atk++}if(a=='hp'&&S.coin>=h){S.coin-=h;S.hpu++}
