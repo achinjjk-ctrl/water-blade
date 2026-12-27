@@ -94,19 +94,19 @@ const HERO_N=20;const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext(
 const F=[[0, 0, 117, 138, 72, 107], [160, 0, 112, 115, 82, 106], [320, 0, 139, 121, 68, 108], [480, 0, 99, 75, 69, 66], [640, 0, 103, 75, 83, 66], [800, 0, 108, 75, 83, 66], [960, 0, 108, 75, 84, 66], [1120, 0, 115, 90, 71, 81], [1280, 0, 155, 90, 67, 81], [1440, 0, 110, 99, 55, 91], [1600, 0, 125, 95, 68, 78], [1760, 0, 120, 106, 57, 92], [1920, 0, 132, 92, 102, 80]];
 const ANIM={idle:[3,4],run:[3,4,5,6],atk:[0,1,2],whirl:[7,8,9],dash:[10,11,12]};
 let ox=0,oy=0,V=1100,G=850,VX=[];
-const fresh=()=>({ar:1,eye:0,pet:0,team:[0],teams:[[0],[],[],[]],ti:0,owned:[0],codes:[],lv:1,xp:0,wave:1,best:1,coin:0,gem:100,atk:0,hpu:0,gift:0,books:3,inv:[],hero:Array.from({length:HERO_N},()=>({lv:1,eq:[null,null,null],awk:false,aw2:false,v2:false,tk:0,dm:0}))});
+const fresh=()=>({ar:1,eye:0,pet:0,petOn:1,team:[0],teams:[[0],[],[],[]],ti:0,owned:[0],codes:[],lv:1,xp:0,wave:1,best:1,coin:0,gem:100,atk:0,hpu:0,gift:0,books:3,inv:[],hero:Array.from({length:HERO_N},()=>({lv:1,eq:[null,null,null],awk:false,aw2:false,v2:false,tk:0,dm:0}))});
 let S=fresh(),sel=0,armReset=false;
 const IT=[['🗡️','ดาบ','atk',16,'พลังโจมตี'],['🛡️','เกราะ','def',10,'ป้องกัน'],['👢','รองเท้า','spd',4,'สปีด'],['📿','สร้อย','hp',200,'เลือด'],['☸️','วงล้อมโหรากาฬ']];
 // ไอเทมดรอปจากเรดบอส: เพิ่มทุกค่าสถานะ (ไม่ดรอปจากคลื่นปกติ)
 const RAID_ITEM=4,RAID_BONUS={atk:300,def:100,hp:2000},RAID_STACK=1,RAID_MAX=50,RAID_RATE=.002,RAID_GEM=500,RAID_BOOK=40;
 const itemName=o=>o.t===RAID_ITEM?`${IT[o.t][0]} ${IT[o.t][1]}`:`${IT[o.t][0]} ${IT[o.t][1]} ${'★'.repeat(o.r)}`,itemInfo=o=>o.t===RAID_ITEM?`ระดับความลับ<br>โจมตี +${RAID_BONUS.atk} ป้องกัน +${RAID_BONUS.def} เลือด +${RAID_BONUS.hp}<br>ถูกโจมตี: ดาเมจ +${RAID_STACK}% (สูงสุด ${RAID_MAX}%)`:`${rarity(o).n} · ${IT[o.t][4]} +${IT[o.t][3]*o.r}`,itemHTML=o=>(o.t===RAID_ITEM?'<img class="ri" src="assets/wheel.png" alt="">':'')+itemName(o)+'<br>'+itemInfo(o);
 function drop(){const o={t:Math.random()*4|0,r:Math.random()<.1?3:Math.random()<.35?2:1};if(S.inv.length<30){S.inv.push(o);return o}}
-function stat(h){const r=statRaw(h);if(S.pet&&HS.includes(h)){r.hp*=1.9;r.atk*=1.9;r.def*=1.9}return r}
+function stat(h){const r=statRaw(h);if(S.pet&&S.petOn&&HS.includes(h)){const m=1+petPow();r.hp*=m;r.atk*=m;r.def*=m}return r}
 function statRaw(h){const d=S.hero[h.i],n=d.lv-1,g=1+.02*n+.0001*n*(n-1),r={hp:h.base.hp*g+S.hpu*300,atk:(h.base.atk*g+S.atk*20)*(domT>0&&domOwner===h?1.5:1),def:h.base.def*g,spd:h.base.spd+d.lv-1};const seen=new Set();for(const o of d.eq)if(o&&!seen.has(o.t)){seen.add(o.t);if(o.t===RAID_ITEM)for(const k in RAID_BONUS)r[k]+=RAID_BONUS[k];else r[IT[o.t][2]]+=IT[o.t][3]*o.r}const B=HS.includes(h)&&chaos()?1.1:1,bl=HS.includes(h)?HS.reduce((t,o)=>t+(o.bless||0),0)*B:0;r.hp*=1+bl;r.def*=1+bl+(h.selfDef||0)*B;r.atk*=1+bl+((h.bf>0?.4:0)+HS.reduce((t,o)=>t+(o.hp>0&&o.team||0),0)+(lead===h&&h.lead||0))*B;if(HS.includes(h)){if(h.dark)r.atk*=1+B;else if(HS.some(o=>o.dark&&o.hp>0))r.atk*=.7}const L=HS.includes(h)&&HS.find(o=>o.tm40);if(L){r.hp*=1+.4*B;if(L.hp>0){r.atk*=1+.4*B;r.def*=1+.4*B;r.spd*=1+.4*B}}r.atk*=1+.1*(h.rv||0)*B;if(HS.includes(h)&&HS.some(o=>o.maid)){r.hp*=1+.1*B;r.atk*=1+.1*B}if(h.rein&&blessed(h)){r.hp*=1+.7*B;r.atk*=1+.88*B}if(h.gb==='hp')r.hp*=1+.5*B;if(h.gb==='def')r.def+=150*B;if(h.low)r.def+=150*B;if(h.mb>0){r.hp*=1+.2*B;r.atk*=1+.2*B;r.spd*=1+.2*B}if(HS.includes(h))r.def+=HS.reduce((t,o)=>t+(o.hp>0&&o.teamDef||0),0)*B;for(const k in r)r[k]=Math.round(r[k]);return r}
 function validItem(o){return !!o&&typeof o==='object'&&!!IT[o.t]&&[1,2,3,4,5].includes(o.r)}
 function num(v,d,min,max){return typeof v==='number'&&isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):d}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem('wblade'));if(!d||typeof d!=='object')return;const f=fresh();
-f.lv=num(d.lv,1,1,9999);f.xp=num(d.xp,0,0,1e12);f.wave=num(d.wave,1,1,99999);f.best=num(d.best,1,1,99999);f.coin=num(d.coin,0,0,1e15);f.gem=num(d.gem,100,0,1e15);f.atk=num(d.atk,0,0,99999);f.hpu=num(d.hpu,0,0,99999);f.eye=num(d.eye,0,0,9999);f.pet=num(d.pet,0,0,1);f.gift=d.gift?1:0;f.books=num(d.books,3,0,1e9);f.best=Math.max(f.best,f.wave);
+f.lv=num(d.lv,1,1,9999);f.xp=num(d.xp,0,0,1e12);f.wave=num(d.wave,1,1,99999);f.best=num(d.best,1,1,99999);f.coin=num(d.coin,0,0,1e15);f.gem=num(d.gem,100,0,1e15);f.atk=num(d.atk,0,0,99999);f.hpu=num(d.hpu,0,0,99999);f.eye=num(d.eye,0,0,9999);f.pet=num(d.pet,0,0,5);f.petOn=num(d.petOn,1,0,1);f.gift=d.gift?1:0;f.books=num(d.books,3,0,1e9);f.best=Math.max(f.best,f.wave);
 f.team=(Array.isArray(d.team)?[...new Set(d.team)].filter(x=>Number.isInteger(x)&&x>=0&&x<HERO_N):[]).slice(0,5);f.owned=[...new Set([0,...(Array.isArray(d.owned)?d.owned:[])])].filter(x=>Number.isInteger(x)&&x>=0&&x<HERO_N);f.codes=(Array.isArray(d.codes)?d.codes:[]).filter(c=>typeof c==='string');f.team=f.team.filter(x=>f.owned.includes(x));if(!f.team.length)f.team=[0];
 f.ti=num(d.ti,0,0,3);f.teams=[0,1,2,3].map(k=>{const t=Array.isArray(d.teams)&&Array.isArray(d.teams[k])?d.teams[k]:[];return [...new Set(t)].filter(x=>f.owned.includes(x)).slice(0,5)});f.teams[f.ti]=[...f.team];
 f.inv=(Array.isArray(d.inv)?d.inv:[]).filter(validItem).slice(0,66);
@@ -175,7 +175,7 @@ const hmax=h=>stat(h).hp;
 // พาสซีฟความอลเวง: บัฟฝั่งเราคูณ 1.1
 // พรแห่งโลก: มีผลเมื่อยังมีเพื่อนร่วมทีมรอด
 const blessed=h=>HS.includes(h)&&HS.some(o=>o!==h&&o.hp>0);
-const heal=()=>(HS.some(o=>o.maid&&o.hp>0)?1+.1*bm():1)*(petHeal?1.5:1);
+const heal=()=>(HS.some(o=>o.maid&&o.hp>0)?1+.1*bm():1)*(petHeal?1+petHealPow():1);
 const chaos=()=>HS.some(o=>o.chaos&&o.hp>0),bm=()=>chaos()?1.1:1;
 // ค่าสถานะนอกการต่อสู้: ไม่นับบัฟชั่วคราว และนับว่าทุกคนในทีมยังรอด
 function calm(fn){const bak=HS.map(h=>[h.hp,h.bf,h.mb,h.gb,h.low]),l=lead;HS.forEach(h=>{h.hp=1;h.bf=0;h.mb=0;h.gb=null;h.low=false});lead=null;const r=fn();HS.forEach((h,j)=>[h.hp,h.bf,h.mb,h.gb,h.low]=bak[j]);lead=l;return r}
@@ -229,7 +229,7 @@ const show=(t,y,c)=>{text(t,270,y,c,28);FX[FX.length-1].t=2.5};show(`💎 +${RAI
 showEnd('🎉 ชนะ!',`ปราบมโหรากาฬ ได้ 💎 ${RAID_GEM} · 📜 ${RAID_BOOK}`+(got?' · ☸️ วงล้อมโหรากาฬ!':'')+(rein?' · ไรฮาร์ด!':''),startRaid)}
 // ปรับความยาก: WEV = คลื่นเทียบสูตรเดิม (คลื่น 70 เท่าคลื่น 40 เดิม), WEASE = ตัวคูณเลือดและพลังโจมตี
 const WEV=w=>1+(w-1)*39/69,WEASE=.9;
-function spawn(){if(dg)return spawnDg();petHeal=false;if(S.pet){petT=3;const al=HS.filter(o=>o.hp>0);if(al.length)al[Math.random()*al.length|0].imm=2}const w=WEV(S.wave);queue=[];lead=null;const boss=S.wave%5==0,n=boss?1:1+Math.min(2,S.wave%5);E=[];
+function spawn(){if(dg)return spawnDg();petHeal=false;if(S.pet&&S.petOn)HS.forEach(h=>text("🐾+"+Math.round(petPow()*100)+"% ทุกค่า",h.x,G+h.dy-200,"#ffd24a",14));if(S.pet&&S.petOn){petT=3;const al=HS.filter(o=>o.hp>0);if(al.length)al[Math.random()*al.length|0].imm=2}const w=WEV(S.wave);queue=[];lead=null;const boss=S.wave%5==0,n=boss?1:1+Math.min(2,S.wave%5);E=[];
 for(let i=0;i<n;i++){const h=Math.round((boss?2600:500)*Math.pow(1.12,w-1)*WEASE);E.push({x:600+i*80,y:G,off:(i%2)*34,hp:h,m:h,boss,def:w>20?Math.round((w-20)*10*(boss?2:1)*WEASE):0,regen:boss&&w>30?.01:0,rt:0,cd:1.5+i*.4,hit:0})}
 if(boss){say('บอสปรากฏตัว!');sfx('boss')}}
 const say=s=>{banner=s;bt=1.8};
@@ -244,10 +244,34 @@ function roles(h){if(h.role)return h.role;if(h.awkOn){if(h.i===4)return S.hero[4
 const roleIcons=h=>`<i class="ri2">${[...roles(h)].map(k=>ROLE[k][0]).join('<br>')}</i>`,roleTags=h=>`<div class="rl">${[...roles(h)].map(k=>`<i>${ROLE[k][0]} ${ROLE[k][1]}</i>`).join('')}</div>`;
 const DB_NAMES={hd:'ลดการฟื้นฟู 50%',wk:'ลดดาเมจที่ทำได้ 50%',df:'ลดป้องกันเหลือ 10'};
 function dbHas(e,n){return !!(e&&e.db&&e.db.some(b=>b.n===n))}
-function dbApply(e){if(!e.db)e.db=[];const keys=Object.keys(DB_NAMES),n=keys[Math.floor(Math.random()*keys.length)],b=e.db.find(x=>x.n===n);if(b)b.t=2;else{e.db.push({n,t:2});text(DB_NAMES[n],e.x,e.y-150,'#ffd27a')}}
-function petDance(){petHeal=true;HS.forEach(h=>{if(h.hp>0){const n=Math.min(Math.round(hmax(h)*.5),Math.max(0,hmax(h)-h.hp));h.hp+=n;if(h.rec)h.rec.heal+=n;healNum(h,n)}});const al=HS.filter(h=>h.hp>0);if(al.length){const lo=al.reduce((a,b)=>b.hp/hmax(b)<a.hp/hmax(a)?b:a),n=Math.max(0,hmax(lo)-lo.hp);lo.hp+=n;if(lo.rec)lo.rec.heal+=n;healNum(lo,n)}petAnim=2;text('เต้นกันเถอะ!',270,G-260,'#ff9ad5',24)}
-function drawPet(){const W=imgPetSheet.naturalWidth||imgPetSheet.width,H=imgPetSheet.naturalHeight||imgPetSheet.height,f=(T*10|0)%18,cw=W/6,ch=H/3,c=f%6,r=f/6|0;x.drawImage(imgPetSheet,c*cw,r*ch,cw,ch,30,G-170,140,140*ch/cw)}
+function dbApply(e){if(!e.db)e.db=[];e.flash=.3;const keys=Object.keys(DB_NAMES),n=keys[Math.floor(Math.random()*keys.length)],b=e.db.find(x=>x.n===n);if(b)b.t=2;else{e.db.push({n,t:2});text(DB_NAMES[n],e.x,e.y-150,'#ffd27a')}}
+function petPow(){return .9+.02*((S.pet||1)-1)}
+function petHealPow(){return .5+.02*((S.pet||1)-1)}
+function petUIf(){const on=S.petOn?'ถอดออก':'ใส่';return '<b>สัตว์เลี้ยง</b>'+(S.pet?'<div class="rd"><img src="assets/hoshino.png" style="width:110px"><br><b>โฮชิโนะ</b> '+'⭐'.repeat(S.pet)+'<small><br>ดาว '+S.pet+'/5 · พลังเพิ่ม '+Math.round(petPow()*100)+'% · ฟื้นฟู '+Math.round(petHealPow()*100)+'%</small><br><button class="b" data-a="petOn">'+on+'</button></div>':'<small>ยังไม่มีสัตว์เลี้ยง สุ่มเพื่อรับ (1%) · ตัวซ้ำจะอัพดาว สูงสุด 5 ดาว</small>')}
+function drawPet(){const[sx,sy]=SLOT[5],px=sx+70,py=G+sy-250+Math.sin(T*3)*6;
+if(petAnim>0){const W=imgPetSheet.naturalWidth||imgPetSheet.width,H=imgPetSheet.naturalHeight||imgPetSheet.height,f=(T*10|0)%18,cw=W/6,ch=H/3,c=f%6,r=f/6|0;x.drawImage(imgPetSheet,c*cw,r*ch,cw,ch,px-60,py-60,120,120*ch/cw)}
+else{const w=imgPet.naturalWidth||imgPet.width||1,h=imgPet.naturalHeight||imgPet.height||1;x.drawImage(imgPet,px-45,py-45,90,90*h/w)}
+x.fillStyle='#ffd24a';x.font='bold 13px sans-serif';x.textAlign='center';x.fillText('★'.repeat(S.pet),px,py+58);x.textAlign='left'}
+function petDance(){petHeal=true;HS.forEach(h=>{if(h.hp>0){const n=Math.min(Math.round(hmax(h)*petHealPow()),Math.max(0,hmax(h)-h.hp));h.hp+=n;if(h.rec)h.rec.heal+=n;healNum(h,n)}});const al=HS.filter(h=>h.hp>0);if(al.length){const lo=al.reduce((a,b)=>b.hp/hmax(b)<a.hp/hmax(a)?b:a),n=Math.max(0,hmax(lo)-lo.hp);lo.hp+=n;if(lo.rec)lo.rec.heal+=n;healNum(lo,n)}petAnim=2;text('เต้นกันเถอะ!',270,G-260,'#ff9ad5',24)}
 function fxPet(big){const dur=big?1.6:.7;const st=document.createElement('style');st.textContent='@keyframes petFlash{0%{opacity:0}15%{opacity:1}60%{opacity:.6}100%{opacity:0}}';document.head.appendChild(st);const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;background:'+(big?'radial-gradient(circle,#ffd6ec,#ff4fa3 60%,#2a0a3a)':'radial-gradient(circle,#fff6c2,#ffd24a 55%,rgba(60,30,0,.6))')+';animation:petFlash '+dur+'s forwards';document.body.appendChild(d);let im=null;if(big){im=document.createElement('img');im.src='assets/hoshino.png';im.style.cssText='position:fixed;left:50%;top:35%;transform:translate(-50%,-50%);width:200px;z-index:10000;pointer-events:none;animation:petFlash 1.6s forwards';document.body.appendChild(im)}setTimeout(()=>{d.remove();if(im)im.remove();st.remove()},dur*1000+100)}
+function drawFx(){
+ HS.forEach(h=>{if(h.flash>0&&h.hp>0){x.globalAlpha=Math.min(1,h.flash/.3)*.45;x.fillStyle=h.flashC||'#fff';x.beginPath();x.ellipse(h.x,G+h.dy-70,62,92,0,0,7);x.fill();x.globalAlpha=1}});
+ E.forEach(e=>{if(e.flash>0&&e.hp>0){x.globalAlpha=Math.min(1,e.flash/.3)*.45;x.fillStyle='#b47bff';x.beginPath();x.ellipse(e.x,e.y-70,80,80,0,0,7);x.fill();x.globalAlpha=1}});
+ x.font='bold 11px sans-serif';x.textAlign='center';
+ HS.forEach(h=>{if(h.hp<=0)return;const tags=[];let pct=0;
+  if(S.pet&&S.petOn){const p=Math.round(petPow()*100);pct+=p;tags.push('🐾+'+p+'%')}
+  if(h.bf>0){pct+=40;tags.push('⚔+40%')}
+  if(domT>0&&domOwner===h){pct+=50;tags.push('🔥+50%')}
+  if(petHeal&&S.pet&&S.petOn)tags.push('💚ฟื้น+'+Math.round(petHealPow()*100)+'%');
+  if(h.mg>0)tags.push('🛡มุเก็น');
+  if(h.imm>0)tags.push('💠ไม่ตาย');
+  if(!tags.length)return;
+  x.fillStyle='#ffe9a8';x.fillText(tags.join(' '),h.x,G+h.dy-236);
+  if(pct>0){x.fillStyle='#ffd24a';x.fillText('รวม ATK/ค่าหลัก +'+pct+'%',h.x,G+h.dy-222)}});
+ E.forEach(e=>{if(!e.db||!e.db.length||e.hp<=0)return;const names={hd:'ฟื้น-50%',wk:'ดาเมจ-50%',df:'ป้องกัน=10'};
+  x.fillStyle='#d9c2ff';x.fillText(e.db.map(b=>names[b.n]+' ('+Math.ceil(b.t)+'วิ)').join(' · '),e.x,e.y-150)});
+ x.textAlign='left';
+}
 function ensureHeroDom(){const ref=$('face17')||$('face0');if(!ref)return;const box=ref.parentElement;
 ALL.forEach((h,i)=>{if($('face'+i))return;const c=box.cloneNode(true);
 c.querySelectorAll('[id]').forEach(e=>{e.id=e.id.replace(/^(face|hpt|hp|pas)\d+$/,m=>m.replace(/\d+$/,i))});
@@ -267,7 +291,7 @@ ALL.forEach((h,i)=>{h.inTeam=HS.includes(h);if(!h.inTeam){h.mb=0;h.gb=null}if(h.
 HS.forEach((h,j)=>{[h.x,h.dy]=SLOT[j];if(!h.q){h.q=h.SK.map(k=>k.first);h.st=null;h.t=0;h.cd=j*.4;h.stk=0;h.last=0;h.gu=false;h.imm=0}});
 HS.forEach(h=>h.hp=Math.min(h.hp,hmax(h)));ALL.forEach(h=>{const p=$('face'+h.i).parentElement,j=HS.indexOf(h);p.style.display=j<0?'none':'block';if(j>=0){p.style.left=(6+j*107)+'px';p.style.width='100px'}});queue=[];lead=null}
 function roundTick(){const lit=E.filter(e=>e.light>0);E.forEach(e=>{if(e.burn>0&&e.hp>0){e.burn--;const v=Math.round(e.burnAtk*(1-(e.dr||0))*(e.light>0?1.5:1));e.burnBy.rec.dmg+=Math.min(v,e.hp);S.hero[e.burnBy.i].dm+=Math.min(v,e.hp);e.hp-=v;text('🔥'+v,e.x,e.y-(e.boss?200:145),'#ff9f1c',22)}});HS.forEach(h=>{if(h.undying&&h.hp<=0){h.rv=Math.min(10,(h.rv||0)+1);h.hp=hmax(h);h.st=null;h.rep=false;text('ฟื้นคืนชีพ! โจมตี +'+h.rv*10+'%',h.x,G+h.dy-190,'#c9a0ff',18)}});E.forEach(e=>{if(e.nh>0)e.nh--;if(e.blk>0)e.blk--});HS.forEach(h=>{if(h.imm>0)h.imm--;if(h.mg>0)h.mg--});lit.forEach(e=>e.light--)}
-function healNum(o,g){if(g<=0)return;let f=FX.find(f=>f.who===o&&f.t>.75);if(!f){text('',o.x+34,G+o.dy-125,'#5ee06a',20);f=FX[FX.length-1];f.who=o;f.v=0}f.v+=g;f.s='+'+Math.max(1,Math.round(f.v))}
+function healNum(o,g){if(g<=0)return;o.flash=.3;o.flashC="#5ee06a";let f=FX.find(f=>f.who===o&&f.t>.75);if(!f){text('',o.x+34,G+o.dy-125,'#5ee06a',20);f=FX[FX.length-1];f.who=o;f.v=0}f.v+=g;f.s='+'+Math.max(1,Math.round(f.v))}
 function dmg(h,e,v,b=1){if(h.dbPass&&b&&e.hp>0)dbApply(e);const c=Math.random()<.15;v=Math.round(v*(c?2:1)*(.9+Math.random()*.2));if(b&&HS.some(o=>o!==h&&o.low&&o.hp>0))v=Math.round(v*(1+.2*bm()));if(b&&h.gb==='dmg')v=Math.round(v*(1+.5*bm()));if(b&&wears(h))v=Math.round(v*(1+(h.ws||0)*bm()/100));const raw=v;if(e.dr)v*=1-e.dr;if(e.light>0)v*=1.5;v=Math.round(v);if(e.def&&!h.pierce)v=Math.round(v*200/(200+edef(e)));h.rec.dmg+=Math.max(0,Math.min(v,e.hp));S.hero[h.i].dm+=Math.max(0,Math.min(v,e.hp));if(h.selfShield){const s=Math.round(Math.max(0,Math.min(v,e.hp))*h.selfShield*bm());if(s)(h.own||(h.own=[])).push({v:s,t:3})}if(h.allyHeal){const g=Math.max(0,Math.min(v,e.hp))*h.allyHeal*heal();HS.filter(o=>o!==h&&o.hp>0).forEach(o=>{const n=Math.min(g,Math.max(0,hmax(o)-o.hp));o.hp+=n;h.rec.heal+=n;healNum(o,n)})}e.hp-=v;e.hit=.15;if(h.cut1&&!e.yb){e.yb=h;e.ybT=0}sfx('hit');const ls=(h.ls||0)+(h.yama&&h.hp<.2*hmax(h)?1:0)+(h.rein&&blessed(h)?(h.aoe?.7:1)*bm():0)+(h.gb==='ls'?bm():0)+HS.reduce((t,o)=>t+(o!==h&&o.hp>0&&o.aura||0),0)*bm()+(HS.some(o=>o.tm40&&o.hp>0)?.2*bm():0);if(ls){const n=Math.min(hmax(h),h.hp+v*ls*heal());h.rec.heal+=n-h.hp;healNum(h,n-h.hp);h.hp=n}if(h.freeze&&e.hp>0&&Math.random()<h.freeze){e.frz=1;text('❄️แช่แข็ง!',e.x,e.y-(e.boss?210:150),'#9fe8ff',18)}text(v,e.x+Math.random()*30-15,e.y-(e.boss?170:120),c?'#ffd75a':'#fff',c?26:19);if(b&&h.bounce)bounce(h,e,raw)}
 function act(h,anim,dur,snd,hit,dash){sfx(snd);Object.assign(h,{st:anim,t:0,dur,hit,dash,done:false})}
 function tick(h,d){if(T-h.last>9)h.stk=0;h.q=h.q.map(v=>Math.max(0,v-d));
@@ -300,7 +324,7 @@ const RARITY=[{n:'แรร์',cls:'rRARE'}],rarity=o=>RARITY[o.q]||RARITY[0];
 const MAX_STAR=5,UP_COST=[0,200,500,1000,2000],SELL_PRICE=[0,10,20,40,80,150];
 const aim=list=>list.find(o=>o.tank)||list[Math.random()*list.length|0];
 const isLow=h=>!!h.tank&&h.hp>0&&h.hp<.3*hmax(h);
-function hurt(e,h,v,pierce){if(h.mg>0)return;if(wears(h))h.ws=Math.min(RAID_MAX,(h.ws||0)+RAID_STACK);const bl=e.blk>0?.7:1;let got=Math.round(v*(dbHas(e,'wk')?.5:1)*200/(200+stat(h).def)*(1-(h.dr||0))*(1-HS.reduce((t,o)=>t+(o!==h&&o.hp>0&&o.allyDr||0),0)*bm())*bl*(eyes()?.7:1));if(!pierce)for(const o of h.own||[]){const n=Math.min(o.v,got);o.v-=n;got-=n;(o.by||h).rec.shield+=n}const ab=pierce?0:Math.min(h.sh||0,got);if(ab){h.sh-=ab;got-=ab;h.shBy.rec.shield+=ab}if(h.imm>0&&h.hp-got<1)got=Math.max(0,h.hp-1);if(h.hp-got<=0&&(h.guard||h.yama||h.rein&&blessed(h))&&!h.gu){got=h.hp-1;h.gu=true;h.imm=h.rein?3:h.yama?0:2;text(h.rein?'พรแห่งโลก!':h.yama?'ไม่ยอมล้ม!':'ยืนหยัด!',h.x,G+h.dy-190,'#9fe8ff')}h.rec.taken+=Math.min(got,h.hp);S.hero[h.i].tk+=Math.max(0,Math.min(got,h.hp));h.hp-=got;h.low=isLow(h);e.lunge=T;sfx('hurt');text('-'+got,h.x,G+h.dy-150,'#ff7a7a')}
+function hurt(e,h,v,pierce){if(h.mg>0)return;h.flash=.3;h.flashC="#ff4d4d";if(wears(h))h.ws=Math.min(RAID_MAX,(h.ws||0)+RAID_STACK);const bl=e.blk>0?.7:1;let got=Math.round(v*(dbHas(e,'wk')?.5:1)*200/(200+stat(h).def)*(1-(h.dr||0))*(1-HS.reduce((t,o)=>t+(o!==h&&o.hp>0&&o.allyDr||0),0)*bm())*bl*(eyes()?.7:1));if(!pierce)for(const o of h.own||[]){const n=Math.min(o.v,got);o.v-=n;got-=n;(o.by||h).rec.shield+=n}const ab=pierce?0:Math.min(h.sh||0,got);if(ab){h.sh-=ab;got-=ab;h.shBy.rec.shield+=ab}if(h.imm>0&&h.hp-got<1)got=Math.max(0,h.hp-1);if(h.hp-got<=0&&(h.guard||h.yama||h.rein&&blessed(h))&&!h.gu){got=h.hp-1;h.gu=true;h.imm=h.rein?3:h.yama?0:2;text(h.rein?'พรแห่งโลก!':h.yama?'ไม่ยอมล้ม!':'ยืนหยัด!',h.x,G+h.dy-190,'#9fe8ff')}h.rec.taken+=Math.min(got,h.hp);S.hero[h.i].tk+=Math.max(0,Math.min(got,h.hp));h.hp-=got;h.low=isLow(h);e.lunge=T;sfx('hurt');text('-'+got,h.x,G+h.dy-150,'#ff7a7a')}
 // สกิลเรดบอส
 const imgSword=new Image();imgSword.src='assets/sword.png';
 const BOSS_SK=[{n:'ดาบยักษ์ผ่าปฐพี',cd:15,m:10,dur:1.3,all:true},{n:'คมทะลวงโล่',cd:9,m:5,dur:.9,pierce:true}];
@@ -312,7 +336,7 @@ function drawCast(e){const c=e.cast;if(!c)return;const k=BOSS_SK[c.i],u=c.t/k.du
 if(k.all){const fall=Math.min(1,u/.45),w=420,H=imgSword.naturalWidth?w*imgSword.naturalHeight/imgSword.naturalWidth:280;
 x.globalAlpha=u>.8?Math.max(0,(1-u)*5):1;if(imgSword.naturalWidth)x.drawImage(imgSword,180-w/2,G+25-H-(1-fall*fall)*650,w,H);x.globalAlpha=1}
 else if(c.h){const q=Math.min(1,u/.45),px=e.x+(c.h.x-e.x)*q,py=G-110+(c.h.dy+50)*q;x.globalAlpha=Math.max(0,1-Math.max(0,u-.5)*2);x.strokeStyle='#e9e4ff';x.lineWidth=9;x.beginPath();x.arc(px+25,py,55,Math.PI*.6,Math.PI*1.4);x.stroke();x.globalAlpha=1}}
-function update(d){T+=d;bt-=d;if(domT>0)domT-=d;if(domCd>0)domCd-=d;if(petT>0){petT-=d;if(petT<=0)petDance()}if(petAnim>0)petAnim-=d;E.forEach(e=>{if(e.db){e.db.forEach(b=>b.t-=d);e.db=e.db.filter(b=>b.t>0)}});
+function update(d){T+=d;bt-=d;if(domT>0)domT-=d;if(domCd>0)domCd-=d;if(petT>0){petT-=d;if(petT<=0)petDance()}if(petAnim>0)petAnim-=d;E.forEach(e=>{if(e.db){e.db.forEach(b=>b.t-=d);e.db=e.db.filter(b=>b.t>0)}if(e.flash>0)e.flash-=d});HS.forEach(h=>{if(h.flash>0)h.flash-=d});
 FX.forEach(f=>{f.t-=d;f.y-=40*d});FX=FX.filter(f=>f.t>0);VX.forEach(v=>v.t+=d);VX=VX.filter(v=>v.t<v.d);
 if(wait>0){wait-=d;if(wait<=0){reset();spawn()}return}
 E.forEach((e,i)=>{if(domT>0)return;if(e.raid){e.age+=d;e.dr=Math.min(.5,Math.floor(e.age/10)*.05)}if(chaos()){e.dr=0}e.tx=e.raid?400:E[0].boss?435:365+i*65;e.y=G-e.off;e.hit-=d;if(e.raid&&bossSkill(e,d))return;if(e.x>e.tx)e.x=Math.max(e.tx,e.x-420*d);else if((e.cd-=d)<=0){e.cd=eyes()?2/.7:2;if(e.frz>0){e.frz--;return}const alive=HS.filter(h=>h.hp>0),h=aim(alive);if(!h)return;hurt(e,h,e.atk||Math.round((e.boss?140:44)*Math.pow(1.09,WEV(S.wave)-1)*WEASE))}});
@@ -340,7 +364,7 @@ function foe(e){if(e.light>0){x.font='bold 13px sans-serif';x.textAlign='center'
 const c=e.hit>0?'#fff':e.boss?'#8c2f6b':'#4d7f46';R('#0004',-32,-4,64,10);R(c,-22,-62,44,46);R(c,-18,-88,36,28);R('#1b0f26',-18,-18,12,18);R('#1b0f26',8,-18,12,18);R('#ffe14a',-12,-78,7,7);R('#ffe14a',3,-78,7,7);R('#eee',-22,-98,8,14);R('#eee',14,-98,8,14);x.restore();
 bar(e.x,e.y-108*k,e.hp/e.m,'#e5484d',Math.ceil(e.hp));if(e.nh>0){x.font='bold 12px sans-serif';x.textAlign='center';x.fillStyle='#ffd75a';x.fillText('🚫ฟื้นฟู '+e.nh,e.x,e.y-108*k-22)}if(e.blk>0){x.font='bold 12px sans-serif';x.textAlign='center';x.fillStyle='#c9c9ff';x.fillText('⚫แบล็ก '+e.blk,e.x,e.y-108*k-38)}if(e.def){x.font='bold 12px sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('🛡️'+edef(e)+(e.regen?' 💚ฟื้น 1%/วิ':''),e.x,e.y-108*k-70)}if(e.bl>0){x.font='bold 12px sans-serif';x.textAlign='center';x.fillStyle='#ff4d6d';x.fillText('🩸เลือดไหล '+e.bl+' วิ',e.x,e.y-108*k-54)}}
 function bar(px,py,r,c,t){R('#140a1e',px-42,py,84,15);R(c,px-40,py+2,80*Math.max(0,r),11);x.font='bold 11px sans-serif';x.fillStyle='#fff';x.textAlign='center';x.fillText(t,px,py+12)}
-function draw(){x.setTransform(1,0,0,1,ox,oy);bg();if(petAnim>0)drawPet();E.forEach(foe);
+function draw(){x.setTransform(1,0,0,1,ox,oy);bg();drawFx();if(S.pet&&S.petOn)drawPet();E.forEach(foe);
 SLOT.slice(HS.length,5).forEach(([sx,dy])=>{x.setLineDash([6,5]);x.strokeStyle='#ffd9a066';x.lineWidth=2;x.beginPath();x.ellipse(sx,G+dy,42,11,0,0,7);x.stroke();x.setLineDash([])});
 for(const h of [...HS].sort((a,b)=>a.dy-b.dy)){let a=h.st||h.A.idle,i=a[h.st?Math.min(a.length-1,h.t/h.dur*a.length|0):0];
 if(wait>0&&h.hp>0)i=h.A.run[(T*8|0)%h.A.run.length];
@@ -376,10 +400,10 @@ const CODES={ACHIN22:1000000},HERO_CODES={ACH23:15},REIN=15,REIN_RATE=.005;
 const owns=i=>S.owned.includes(i),RANKS=['R','SR','SSR','SS','UR','UR+','URS'];
 function gacha(n){const cost=n*50;if(S.gem<cost)return;S.gem-=cost;const count={UR:0,SSR:0,SR:0,R:0},fresh2=[];let books=0;let petGot=false;
 const pool={UR:['UR','UR+'],SSR:['SSR','SS'],SR:['SR']};
-for(let k=0;k<n;k++){if(!S.pet&&Math.random()<.01){S.pet=1;petGot=true}const r=Math.random(),t=r<.02?'UR':r<.12?'SSR':r<.32?'SR':'R';count[t]++;if(t=='R'){books++;continue}
+for(let k=0;k<n;k++){if(Math.random()<.01){if(!S.pet){S.pet=1;S.petOn=1;petGot='new'}else if(S.pet<5){S.pet++;petGot='up'}else petGot='max'}const r=Math.random(),t=r<.02?'UR':r<.12?'SSR':r<.32?'SR':'R';count[t]++;if(t=='R'){books++;continue}
 const list=ALL.filter(o=>pool[t].includes(o.orig?o.orig.rank:o.rank)),o=list[Math.random()*list.length|0];
 if(owns(o.i))books+={UR:30,SSR:10,SR:3}[t];else{S.owned.push(o.i);fresh2.push(o)}}
-S.books+=books;sfx('level');fxPet(petGot);if(petGot)say('ได้สัตว์เลี้ยง โฮชิโนะ!')
+S.books+=books;sfx('level');fxPet(!!petGot);if(petGot)say(petGot=='new'?'ได้สัตว์เลี้ยง โฮชิโนะ!':petGot=='up'?'โฮชิโนะอัพเป็น '+S.pet+' ดาว!':'โฮชิโนะดาวเต็มแล้ว')
 pulls=`<small>สุ่ม ${n} ครั้ง: UR ${count.UR} · SSR ${count.SSR} · SR ${count.SR} · R ${count.R}</small>`+(fresh2.length?`<b>ได้ตัวละครใหม่!</b><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${fresh2.map(o=>`<div style="width:100px;font-size:13px"><img src="${o.pic}"><br>${o.n} [${o.rank}]</div>`).join('')}</div>`:'<span>ไม่ได้ตัวละครใหม่</span>')+`<small>ได้ 📜 ${books} จาก R และตัวซ้ำ</small>`}
 function pop(p){const o=$('pop');if(p!='set')armReset=false;if(p=='gift'&&$('pop').dataset.p!='gift')codeMsg='';if(p!='hero')slot=null;if(p!='bag'){bsel=null;armSell=false;multi=false;picks.clear()}if(p=='x'){$('code')&&$('code').blur();o.style.display='none';return}
 if(p=='stats'){const m=$('mini');m.style.display=m.style.display=='none'?'block':'none';return}o.style.display='flex';
@@ -410,7 +434,7 @@ const multiPanel=`<div class="ib"><b>เลือกตามระดับ</b>
 const bagUI=`${act2('multi',0,multi?'กลับไปเลือกทีละชิ้น':'ขายหลายชิ้น',!S.inv.length)}<b>กระเป๋า ${S.inv.length}/30 · 🔥 ${S.coin.toLocaleString()} · 💎 ${S.gem.toLocaleString()}</b><small>สวมใส่ไอเทมได้ที่ปุ่มฮีโร่</small>${multi?multiPanel:itemPanel}<div class="row wrap">${S.inv.map((o,i)=>act2('bsel',i,(multi&&picks.has(o)?'✅ ':'')+itemHTML(o),multi&&o.t===RAID_ITEM,((multi?picks.has(o):i===bsel)?'card on':'card')+itemCls(o))).join('')||'ยังไม่มีไอเทม หาได้จากคลื่น'}</div>`;
 const tp=p=='play'?teamPower():0;
 const dgUI=`<div class="rd"><b>เรดที่ 1: เรดคัมภีร์ 📜</b><small>5 คลื่น คลื่นสุดท้ายบอส · พลังไม่ถึงแนะนำ มอนสเตอร์จะแกร่งขึ้นมาก<br>พลังทีมของคุณ <b style="color:#ffb13d">${tp.toLocaleString()}</b></small>${DG.map((D,i)=>`<button class="b" data-a="dg" data-v="${i}" style="background:${D.c}">${D.n} · แนะนำ ${D.rec.toLocaleString()}${tp<D.rec?' ⚠️':' ✅'}<br><small>ได้ 📜 ${D.book} · 💎 ${D.gem}</small></button>`).join('')}</div>`;
-let body={play:`<b>เลือกโหมด</b>${raid||dg?btn('wavemode','ออกจากเรด กลับโหมดคลื่น'):dgUI+'<button class="b bc" data-a="raid"><img src="assets/boss_card.jpg" alt="มโหรากาฬ"><span>เรดบอส: มโหรากาฬ · เลือด 200,000<br><small>ชนะได้ 💎 500 · 📜 40 · ลุ้น ☸️ 0.2% · ไรฮาร์ด 0.5% · แตะเพื่อสู้</small></span></button>'}`,bag:bagUI,hero:heroUI,
+let body={play:`<b>เลือกโหมด</b>${raid||dg?btn('wavemode','ออกจากเรด กลับโหมดคลื่น'):dgUI+'<button class="b bc" data-a="raid"><img src="assets/boss_card.jpg" alt="มโหรากาฬ"><span>เรดบอส: มโหรากาฬ · เลือด 200,000<br><small>ชนะได้ 💎 500 · 📜 40 · ลุ้น ☸️ 0.2% · ไรฮาร์ด 0.5% · แตะเพื่อสู้</small></span></button>'}`,bag:bagUI,pet:petUIf(),hero:heroUI,
 shop:`<b>ร้านค้า</b><span>ยังไม่มีสินค้า</span>`,
 sum:`<b>ตู้สุ่มตัวละคร (💎 ${S.gem.toLocaleString()})</b><small>UR 2% · SSR 10% · SR 20% · R 68%</small>${[1,10,50].map(n=>act2('pull',n,`สุ่ม ${n} ครั้ง (💎 ${n*50})`,S.gem<n*50)).join('')}${pulls}`,
 gift:`<b>รางวัล</b>${S.gift?'<span>รับไปแล้ว</span>':btn('gift','รับ 💎 100')}<b>ใส่โค้ด</b><input id="code" maxlength="20" placeholder="พิมพ์โค้ดที่นี่" autocomplete="off" autocapitalize="characters" style="width:260px;padding:10px;font-size:18px;text-align:center;border-radius:6px;border:2px solid #e8b650;user-select:text;-webkit-user-select:text">${btn('code','แลกโค้ด')}<span>${codeMsg}</span>`,
@@ -441,7 +465,7 @@ if(old&&a!='sel')me.hp=Math.max(1,Math.min(hmax(me),me.hp+hmax(me)-old));
 HS.forEach(h=>h.hp=Math.min(h.hp,hmax(h)));
 if(a=='gift'){S.gift=1;S.gem+=100}
 if(a=='reset'){if(!armReset){armReset=true;return pop('set')}armReset=false;ALL.forEach(h=>h.ws=0);try{localStorage.removeItem('wblade')}catch(e){}S=fresh();pulls='';raid=false;dg=null;sel=0;FX=[];VX=[];queue=[];lead=null;wait=0;gap=0;banner='';bt=0;ALL.forEach(h=>{if(h.awkOn){applyAwk(h,false);refreshHero(h)}});applyTeam();reset();spawn();save();return pop('set')}
-save();return pop($('pop').dataset.p)}
+if(a=='petOn')S.petOn=S.petOn?0:1;save();return pop($('pop').dataset.p)}
 if(b.id=='again'||b.id=='leave')return closeEnd(b.id=='again');
 if(b.id=='clr'){HS.forEach(o=>o.rec={dmg:0,heal:0,shield:0,taken:0});mt=0}
 
