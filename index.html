@@ -41,6 +41,7 @@ button{cursor:pointer;color:#fff}button:active{filter:brightness(1.3)}
 .rl{display:flex;flex-wrap:wrap;gap:4px}.rl i{font-style:normal;font-size:13px;background:#3b2a63;border:1px solid #e8b650;border-radius:10px;padding:0 8px}
 #pop #hl button,#pop .tsr button{position:relative}.ri2{position:absolute;left:2px;top:1px;font-style:normal;font-size:13px;line-height:1.1;text-align:left}
 .sf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-self:stretch}#pop .sf button{padding:8px 0;background:#3b2a63}#pop .sf button.cur{background:#d3a92f}
+#end{position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:#000a}#end>div{width:440px;padding:22px;gap:14px;text-align:center;font-size:18px}#end b{font-size:28px;color:#ffd75a}#end button{position:static;align-self:stretch;padding:14px;font-size:20px}
 </style></head><body><div id="wrap"><div id="s">
 <canvas id="c" width="540" height="1100"></canvas>
 <div class="b g" style="left:8px;top:8px;width:190px;height:42px;font-size:14px"><span id="lv"></span><div class="bar" style="height:5px"><u id="xp" style="background:#b45cf0"></u></div></div>
@@ -72,7 +73,7 @@ button{cursor:pointer;color:#fff}button:active{filter:brightness(1.3)}
 <div class="b g" style="left:448px;bottom:94px;width:84px;height:104px;padding:4px;align-items:center;text-align:center"><canvas id="face15" width="84" height="52" style="position:static;display:block;margin:0 auto;background:#1b1030"></canvas><div style="font-size:10px">ไรฮาร์ด</div><div class="bar"><u id="hp15" style="background:#43b852"></u><span id="hpt15"></span></div><div class="bar" style="font-size:9px" id="pas15"></div></div>
 <div class="b g" style="left:448px;bottom:94px;width:84px;height:104px;padding:4px;align-items:center;text-align:center"><canvas id="face16" width="84" height="52" style="position:static;display:block;margin:0 auto;background:#1b1030"></canvas><div style="font-size:10px">ออลไมล์</div><div class="bar"><u id="hp16" style="background:#43b852"></u><span id="hpt16"></span></div><div class="bar" style="font-size:9px" id="pas16"></div></div>
 <div class="b g" style="left:448px;bottom:94px;width:84px;height:104px;padding:4px;align-items:center;text-align:center"><canvas id="face17" width="84" height="52" style="position:static;display:block;margin:0 auto;background:#1b1030"></canvas><div style="font-size:10px">จงกอน</div><div class="bar"><u id="hp17" style="background:#43b852"></u><span id="hpt17"></span></div><div class="bar" style="font-size:9px" id="pas17"></div></div>
-<div id="mini" style="display:none"><div id="mrows"></div></div><div class="b g" id="pop"></div></div></div>
+<div id="mini" style="display:none"><div id="mrows"></div></div><div class="b g" id="pop"></div><div id="end"><div class="b g"><b id="endT"></b><span id="endS"></span><button class="b" id="again" style="background:#3d9a50">🔁 เล่นอีกครั้ง</button><button class="b" id="leave" style="background:#3c86c4">🌊 ออกสู่คลื่น</button></div></div></div></div>
 <div id="login"><h1>ดาบสายน้ำ</h1><p id="msg">กำลังโหลด...</p><button id="google" hidden>เข้าสู่ระบบด้วย Google</button><button id="guest" hidden>เล่นแบบไม่ล็อกอิน</button></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -159,11 +160,11 @@ SK:[{n:'ดาบแห่งแสง',cd:12,first:4,a:[7,8,9],m:9,all:true,s:'
 SK:[{n:'ดีทรอยต์ สแมช',cd:12,first:5,a:[7,8,9],m:7,all:true,s:'whirl',boom:12,bk:.75,guardAll:5,dur:1.4,txt:'ดีทรอยต์ สแมช: ศัตรูทุกตัว 700% ของพลังโจมตี เพื่อนร่วมทีมได้โล่เท่ากับดาเมจที่ทำได้ 5 วิ ทุก 12 วิ'}]},
 {n:'จงกอน',rank:'SS',base:{hp:7000,atk:700,def:50,spd:400},awk:null,H:145,ref:0,img:imgJong,F:[[0, 0, 158, 242, 71, 237], [162, 0, 164, 204, 75, 189], [330, 0, 178, 197, 80, 185], [512, 0, 297, 215, 92, 203], [813, 0, 301, 236, 85, 224], [1118, 0, 251, 206, 120, 192], [1373, 0, 227, 145, 123, 134], [1604, 0, 273, 251, 139, 237], [0, 255, 308, 351, 164, 315], [312, 255, 312, 374, 145, 337], [628, 255, 225, 394, 113, 368], [857, 255, 410, 314, 144, 292], [1271, 255, 405, 319, 204, 287], [0, 653, 1115, 321, 599, 272]],am:1,hm:1,spd:1,ls:1,yama:1,pn:'สายเลือดยามาซากิ',desc:'สายเลือดยามาซากิ: ดูดเลือด 100% ของดาเมจ (เลือดต่ำกว่า 20%: 200%) และกันตายครั้งแรกในคลื่น',A:{idle:[0],run:[1,2],atk:[2,3,4]},
 SK:[{n:'หมัดยามาซากิ',cd:10,first:4,a:[7,9,13,13],m:14,all:false,s:'dash',dash:true,dur:1.3,txt:'หมัดยามาซากิ: เป้าเดียว 1400% ของพลังโจมตี ทุก 10 วิ'}]}];
-// เงื่อนไขปลดล็อคการตื่น (ตามลำดับขั้น) : lv เลเวล, gem เพชร, tk ดาเมจที่รับสะสม, dm ดาเมจที่ทำสะสม
-const AWK_REQ={2:[{lv:100,gem:10000}],4:[{lv:80,gem:2000,tk:2000},{lv:200,gem:500000,dm:5000000}],5:[{lv:100,gem:15000}]};
+// เงื่อนไขปลดล็อคการตื่น (ตามลำดับขั้น) : fire ไฟ, gem เพชร, tk ดาเมจที่รับสะสม, dm ดาเมจที่ทำสะสม
+const AWK_REQ={2:[{fire:10000,gem:10000}],4:[{fire:8000,gem:2000,tk:2000},{fire:20000,gem:500000,dm:5000000}],5:[{fire:10000,gem:15000}]};
 const awkStep=i=>{const d=S.hero[i];return !d.awk?0:!d.aw2?1:2};
 function awkNeed(i){const r=(AWK_REQ[i]||[])[awkStep(i)];if(!r)return null;const d=S.hero[i],f=n=>Math.floor(n).toLocaleString();
-return{gem:r.gem,list:[['เลเวล',d.lv,r.lv],['รับดาเมจสะสม',d.tk,r.tk],['ทำดาเมจสะสม',d.dm,r.dm],['💎 เพชร',S.gem,r.gem]].filter(c=>c[2]).map(([t,v,n])=>({ok:v>=n,s:`${t} ${f(Math.min(v,n))} / ${f(n)}`}))}}
+return{gem:r.gem,fire:r.fire,list:[['🔥 ไฟ',S.coin,r.fire],['รับดาเมจสะสม',d.tk,r.tk],['ทำดาเมจสะสม',d.dm,r.dm],['💎 เพชร',S.gem,r.gem]].filter(c=>c[2]).map(([t,v,n])=>({ok:v>=n,s:`${t} ${f(Math.min(v,n))} / ${f(n)}`}))}}
 let HS=[];const SLOT=[[235,0],[95,0],[165,-125],[65,-250],[240,-250],[300,-125]];
 ALL.forEach((h,i)=>{h.i=i;h.rec={dmg:0,heal:0,shield:0,taken:0};[h.x,h.dy]=SLOT[i]||SLOT[0];h.k=h.H/h.F[h.ref][5]});
 let queue=[],gap=0,lead=null;
@@ -206,19 +207,24 @@ const DG=[
 {n:'กลาง',rec:25000,book:100,gem:200,hp:13000,atk:675,def:50,bhp:110000,batk:1500,c:'#3c86c4'},
 {n:'ฝันร้าย',rec:70000,book:500,gem:800,hp:45000,atk:2400,def:200,bhp:420000,batk:5200,c:'#a3243b'}];
 const teamPower=()=>calm(()=>HS.reduce((t,o)=>t+power(stat(o)),0));
+// จบเรดแล้วหยุดเกมไว้ รอผู้เล่นเลือก
+let replay=null;
+function showEnd(title,info,again){replay=again;paused=true;$('endT').textContent=title;$('endS').textContent=info;$('end').style.display='flex'}
+function closeEnd(again){const f=replay;replay=null;$('end').style.display='none';paused=false;if(again&&f)f()}
 function spawnDg(){const D=DG[dg.i],boss=dg.w===5,lack=dg.lack;queue=[];lead=null;E=[];
 for(let i=0;i<(boss?1:3);i++){const h=Math.round((boss?D.bhp:D.hp)*lack**2);E.push({x:600+i*80,y:G,off:(i%2)*34,hp:h,m:h,boss,atk:Math.round((boss?D.batk:D.atk)*lack**4),def:D.def*(boss?2:1),regen:0,rt:0,cd:1.5+i*.4,hit:0})}
 if(boss){say('บอสเรดปรากฏตัว!');sfx('boss')}else say(`คลื่น ${dg.w}/5`)}
 function startDg(i){raid=false;dg={i,w:1};VX=[];FX=[];wait=0;gap=0;ALL.forEach(h=>{h.ws=0});reset();HS.forEach(o=>o.rec={dmg:0,heal:0,shield:0,taken:0});dg.lack=Math.max(1,DG[i].rec/Math.max(1,teamPower()));spawnDg()}
 function endDg(msg){dg=null;ALL.forEach(h=>h.ws=0);E=[];VX=[];queue=[];say(msg);wait=1.8}
-function winDg(){const D=DG[dg.i];S.books+=D.book;S.gem+=D.gem;sfx('level');endDg(`ผ่านเรดคัมภีร์ (${D.n})!`);text(`📜 +${D.book}  💎 +${D.gem}`,270,360,'#9fe8ff',28);FX[FX.length-1].t=2.5;save()}
+function winDg(){const i=dg.i,D=DG[i];S.books+=D.book;S.gem+=D.gem;sfx('level');endDg(`ผ่านเรดคัมภีร์ (${D.n})!`);text(`📜 +${D.book}  💎 +${D.gem}`,270,360,'#9fe8ff',28);FX[FX.length-1].t=2.5;save();showEnd('🎉 ชนะ!',`เรดคัมภีร์ (${D.n}) ได้ 📜 ${D.book} · 💎 ${D.gem}`,()=>startDg(i))}
 function startRaid(){dg=null;ALL.forEach(h=>h.ws=0);raid=true;VX=[];FX=[];queue=[];lead=null;wait=0;gap=0;reset();HS.forEach(o=>o.rec={dmg:0,heal:0,shield:0,taken:0});E=[{x:700,y:G,off:0,hp:200000,m:200000,sk:[8,4],cast:null,boss:true,raid:1,def:100,atk:500,dr:0,age:0,regen:0,rt:0,cd:2,hit:0}];say('เรดบอส: มโหรากาฬ');sfx('boss')}
 function endRaid(s){ALL.forEach(h=>h.ws=0);raid=false;E=[];VX=[];queue=[];say(s);wait=1.8}
 function raidReward(){S.gem+=RAID_GEM;S.books+=RAID_BOOK;let got=false;
 if(Math.random()<RAID_RATE){S.inv.push({t:RAID_ITEM,r:3});got=true}
 let rein=false;if(!S.owned.includes(REIN)&&Math.random()<REIN_RATE){S.owned.push(REIN);rein=true}
 endRaid('ปราบมโหรากาฬสำเร็จ!');
-const show=(t,y,c)=>{text(t,270,y,c,28);FX[FX.length-1].t=2.5};show(`💎 +${RAID_GEM}  📜 +${RAID_BOOK}`,360,'#9fe8ff');if(got)show('ดรอป ☸️ วงล้อมโหรากาฬ!',410,'#ffd75a');if(rein)show('ได้ตัวละคร ไรฮาร์ด [URS]!',460,'#fff');save()}
+const show=(t,y,c)=>{text(t,270,y,c,28);FX[FX.length-1].t=2.5};show(`💎 +${RAID_GEM}  📜 +${RAID_BOOK}`,360,'#9fe8ff');if(got)show('ดรอป ☸️ วงล้อมโหรากาฬ!',410,'#ffd75a');if(rein)show('ได้ตัวละคร ไรฮาร์ด [URS]!',460,'#fff');save();
+showEnd('🎉 ชนะ!',`ปราบมโหรากาฬ ได้ 💎 ${RAID_GEM} · 📜 ${RAID_BOOK}`+(got?' · ☸️ วงล้อมโหรากาฬ!':'')+(rein?' · ไรฮาร์ด!':''),startRaid)}
 // ปรับความยาก: WEV = คลื่นเทียบสูตรเดิม (คลื่น 70 เท่าคลื่น 40 เดิม), WEASE = ตัวคูณเลือดและพลังโจมตี
 const WEV=w=>1+(w-1)*39/69,WEASE=.9;
 function spawn(){if(dg)return spawnDg();const w=WEV(S.wave);queue=[];lead=null;const boss=S.wave%5==0,n=boss?1:1+Math.min(2,S.wave%5);E=[];
@@ -306,8 +312,8 @@ HS.forEach(h=>(h.hp>0||h.st)&&tick(h,d));nextTurn(d);
 E=E.filter(e=>{if(e.hp>0)return true;if(e.raid||dg)return false;const g=(e.boss?100:15)+S.wave*2;S.coin+=g;S.xp+=e.boss?60:15;sfx('coin');const b=e.boss?3:Math.random()<.35?1:0;if(b){S.books+=b;text('📜+'+b,e.x,e.y-95,'#9fe8ff')}
 if(e.boss||Math.random()<.1){const o=drop();if(o)text('ได้ '+itemName(o),270,G-330,'#ffd75a')}text('+'+g+' 🔥',e.x,e.y-60,'#ffb13d');return false});
 while(S.xp>=S.lv*100){S.xp-=S.lv*100;S.lv++;HS.forEach(h=>h.hp>0&&(h.hp=hmax(h)));say('เลเวลอัป!');sfx('level')}
-if(raid){if(HS.every(h=>h.hp<=0)){sfx('lose');endRaid('เรดล้มเหลว')}else if(!E.length){sfx('level');raidReward()}}
-else if(dg){if(HS.every(h=>h.hp<=0)){sfx('lose');endDg('เรดคัมภีร์ล้มเหลว')}else if(!E.length){if(dg.w<5){dg.w++;wait=.9}else winDg()}}
+if(raid){if(HS.every(h=>h.hp<=0)){sfx('lose');endRaid('เรดล้มเหลว');showEnd('💀 แพ้','เรดบอส: มโหรากาฬ ล้มเหลว',startRaid)}else if(!E.length){sfx('level');raidReward()}}
+else if(dg){if(HS.every(h=>h.hp<=0)){const i=dg.i;sfx('lose');endDg('เรดคัมภีร์ล้มเหลว');showEnd('💀 แพ้',`เรดคัมภีร์ (${DG[i].n}) ล้มเหลว`,()=>startDg(i))}else if(!E.length){if(dg.w<5){dg.w++;wait=.9}else winDg()}}
 else if(HS.every(h=>h.hp<=0)){ALL.forEach(h=>h.ws=0);S.wave=1;E=[];VX=[];say('พ่ายแพ้ เริ่มใหม่ที่คลื่น 1');sfx('lose');wait=1.8;save()}
 else if(!E.length){S.wave++;S.best=Math.max(S.best,S.wave);if(S.wave%5==1)S.gem+=20;wait=.9;save()}}
 const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
@@ -371,7 +377,7 @@ let picker='';
 if(slot!==null&&owns(sel)){const cur=d.eq[slot],list=S.inv.map((o,i)=>[o,i]).filter(([o])=>!d.eq.some((q,k)=>k!==slot&&q&&q.t===o.t)).sort((a,b)=>a[0].t-b[0].t||b[0].r-a[0].r);
 picker=`<b>เลือกไอเทมใส่ช่อง ${slot+1}</b>${cur?act2('uneq',slot,'ถอดชิ้นที่ใส่อยู่',S.inv.length>=30):''}<div class="row wrap">${list.map(([o,i])=>act2('equip',i,itemHTML(o),0,'card'+itemCls(o))).join('')||'ไม่มีไอเทมที่ใส่ได้'}</div>`}
 const an=me.awk?awkNeed(sel):null;
-const awkUI=!me.awk?'<small>ตัวนี้ยังไม่มีร่างตื่น</small>':`<div class="aw">${an?`<b>🔒 ${sel!==4?'ตื่นขึ้น':d.awk?'ไนไก v2':'ไนไก(มืด)'}</b>${an.list.map(c=>`<span class="${c.ok?'ok':'no'}">${c.ok?'✅':'❌'} ${c.s}</span>`).join('')}${act2('awk',0,`ปลดล็อค 💎 ${an.gem.toLocaleString()}`,!owns(sel)||an.list.some(c=>!c.ok))}`:'<b>✨ ตื่นขึ้นแล้ว</b>'}${d.aw2?act2('swap',0,d.v2?'สลับเป็นไนไก(มืด)':'สลับเป็นไนไก v2',0):''}</div>`;
+const awkUI=!me.awk?'<small>ตัวนี้ยังไม่มีร่างตื่น</small>':`<div class="aw">${an?`<b>🔒 ${sel!==4?'ตื่นขึ้น':d.awk?'ไนไก v2':'ไนไก(มืด)'}</b>${an.list.map(c=>`<span class="${c.ok?'ok':'no'}">${c.ok?'✅':'❌'} ${c.s}</span>`).join('')}${act2('awk',0,`ปลดล็อค 🔥 ${an.fire.toLocaleString()} + 💎 ${an.gem.toLocaleString()}`,!owns(sel)||an.list.some(c=>!c.ok))}`:'<b>✨ ตื่นขึ้นแล้ว</b>'}${d.aw2?act2('swap',0,d.v2?'สลับเป็นไนไก(มืด)':'สลับเป็นไนไก v2',0):''}</div>`;
 const inTeam=S.team.includes(sel),total=p=='hero'?calm(()=>HS.reduce((t,o)=>t+power(stat(o)),0)):0;
 const presets=`<div class="pw">${[0,1,2,3].map(n=>act2('preset',n,'ทีม '+(n+1),raid||dg,n===S.ti?'cur':'')).join('')}</div>`;
 const slots=`<div class="tsr">${[0,1,2,3,4].map(n=>{const i=S.team[n];if(i===undefined)return '<button class="b empty" disabled>ว่าง</button>';const o=ALL[i];return act2('sel',i,`${roleIcons(o)}<img src="${o.pic}">Lv.${S.hero[i].lv}<span>${o.n}</span>`,0,'r'+o.rank.replace('+','P')+(i===sel?' pick':''))}).join('')}</div>`;
@@ -416,13 +422,14 @@ if(a=='msell'){const sold=S.inv.filter(o=>o.t!==RAID_ITEM&&picks.has(o));if(sold
 if(a=='up'){const t=S.inv[bsel];if(t&&t.t!==RAID_ITEM&&t.r<MAX_STAR&&S.coin>=UP_COST[t.r]){S.coin-=UP_COST[t.r];t.r++;armSell=false;sfx('level')}}
 if(a=='sell'){const t=S.inv[bsel];if(t&&t.t!==RAID_ITEM){if(!armSell)armSell=true;else{S.gem+=SELL_PRICE[t.r];S.inv.splice(bsel,1);bsel=null;armSell=false;sfx('coin')}}}
 if(a=='uneq'&&d.eq[v]&&S.inv.length<30){S.inv.push(d.eq[v]);d.eq[v]=null;slot=null}
-if(a=='awk'&&me.awk&&owns(sel)){const n=awkNeed(sel);if(n&&n.list.every(c=>c.ok)){S.gem-=n.gem;if(d.awk){d.aw2=true;d.v2=true}else d.awk=true;applyAwk(me,true);refreshHero(me);say('ตื่นขึ้น!');sfx('level')}}
+if(a=='awk'&&me.awk&&owns(sel)){const n=awkNeed(sel);if(n&&n.list.every(c=>c.ok)){S.gem-=n.gem;S.coin-=n.fire;if(d.awk){d.aw2=true;d.v2=true}else d.awk=true;applyAwk(me,true);refreshHero(me);say('ตื่นขึ้น!');sfx('level')}}
 if(a=='swap'&&d.aw2){d.v2=!d.v2;applyAwk(me,true);refreshHero(me)}
 if(old&&a!='sel')me.hp=Math.max(1,Math.min(hmax(me),me.hp+hmax(me)-old));
 HS.forEach(h=>h.hp=Math.min(h.hp,hmax(h)));
 if(a=='gift'){S.gift=1;S.gem+=100}
 if(a=='reset'){if(!armReset){armReset=true;return pop('set')}armReset=false;ALL.forEach(h=>h.ws=0);try{localStorage.removeItem('wblade')}catch(e){}S=fresh();pulls='';raid=false;dg=null;sel=0;FX=[];VX=[];queue=[];lead=null;wait=0;gap=0;banner='';bt=0;ALL.forEach(h=>{if(h.awkOn){applyAwk(h,false);refreshHero(h)}});applyTeam();reset();spawn();save();return pop('set')}
 save();return pop($('pop').dataset.p)}
+if(b.id=='again'||b.id=='leave')return closeEnd(b.id=='again');
 if(b.id=='clr'){HS.forEach(o=>o.rec={dmg:0,heal:0,shield:0,taken:0});mt=0}
 
 if(b.id=='spd'){spd=spd%3+1;b.textContent='» '+spd+'x'}
